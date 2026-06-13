@@ -379,17 +379,9 @@ footer > span { font-size: .65rem; }
 
 @media (hover: none), (pointer: coarse) {
   .metric-card,
-  .desk-list-card,
-  .hero-primary,
-  .primary-action,
-  .icon-button,
-  .desk-node {
-    transition-property: border-color, box-shadow, background-color, color;
-  }
-
-  .metric-card:active,
-  .desk-list-card:active {
-    background: var(--surface-soft);
+  .desk-list-card {
+    transition: none;
+    transform: none;
   }
 }
 

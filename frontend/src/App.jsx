@@ -63,9 +63,9 @@ const initialDesks = [
   { id: "C2", zone: "Reference", x: 562, y: 88 },
   { id: "C3", zone: "Reference", x: 480, y: 184 },
   { id: "C4", zone: "Reference", x: 562, y: 184 },
-  { id: "D1", zone: "Group Study", x: 420, y: 306 },
-  { id: "D2", zone: "Group Study", x: 520, y: 306 },
-  { id: "D3", zone: "Group Study", x: 620, y: 306 }
+  { id: "D1", zone: "Group Study", x: 420, y: 342 },
+  { id: "D2", zone: "Group Study", x: 520, y: 342 },
+  { id: "D3", zone: "Group Study", x: 620, y: 342 }
 ].map((desk) => ({ ...desk, status: "free" }));
 
 const demoEvents = [
@@ -816,6 +816,23 @@ function App() {
     return () => window.removeEventListener("keydown", closeOverlays);
   }, []);
 
+  useEffect(() => {
+    function syncNavigation() {
+      const page = document.documentElement;
+      const atPageEnd = window.scrollY + window.innerHeight >= page.scrollHeight - 2;
+
+      if (!atPageEnd) {
+        setActiveSection("explore");
+      } else if (activeSection === "explore") {
+        setActiveSection("activity");
+      }
+    }
+
+    syncNavigation();
+    window.addEventListener("scroll", syncNavigation, { passive: true });
+    return () => window.removeEventListener("scroll", syncNavigation);
+  }, [activeSection]);
+
   function addEvent(deskId, eventType, details = "") {
     setEvents((current) => [{
       id: `${deskId}-${Date.now()}`,
@@ -922,12 +939,18 @@ function App() {
   }
 
   function navigate(section) {
-    setActiveSection(section);
+    const root = document.documentElement;
+    const previousScrollBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+
     if (section !== "explore") {
-      document.getElementById(section)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById(section)?.scrollIntoView({ behavior: "auto", block: "start" });
     } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "auto" });
     }
+
+    root.style.scrollBehavior = previousScrollBehavior;
+    setActiveSection(section);
   }
 
   return (
